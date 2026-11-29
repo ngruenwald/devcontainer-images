@@ -2,7 +2,7 @@
 ## Common Base Image
 ##
 
-FROM python:3.13.13-slim-trixie AS base
+FROM python:3.15.2-slim-trixie AS base
 
 COPY packages-base.txt /
 RUN DEBIAN_FRONTEND=noninteractive\
@@ -19,7 +19,7 @@ RUN DEBIAN_FRONTEND=noninteractive\
 
 FROM base AS builder
 
-ARG ANSIBLE_VERSION=13.5.0
+ARG ANSIBLE_VERSION=15.0.0
 ENV ANSIBLE_VERSION ${ANSIBLE_VERSION}
 
 COPY packages-builder.txt /
@@ -41,6 +41,7 @@ COPY --from=builder /wheels /wheels
 RUN pip install --no-cache /wheels/* \
  && rm -rf /wheels
 
-RUN MITOGEN_PATH=$(python -c "import sysconfig; print(sysconfig.get_path('purelib'))")/ansible_mitogen \
- && sed -i 's|ANSIBLE_VERSION_MAX = (2, 13)|ANSIBLE_VERSION_MAX = (2, 20)|g' ${MITOGEN_PATH}/loaders.py \
- && rm ${MITOGEN_PATH}/__pycache__/loaders*.pyc
+## version check has been removed
+#RUN MITOGEN_PATH=$(python -c "import sysconfig; print(sysconfig.get_path('purelib'))")/ansible_mitogen \
+# && sed -i 's|ANSIBLE_VERSION_MAX = (2, 13)|ANSIBLE_VERSION_MAX = (2, 30)|g' ${MITOGEN_PATH}/loaders.py \
+# && rm ${MITOGEN_PATH}/__pycache__/loaders*.pyc
